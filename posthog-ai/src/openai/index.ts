@@ -123,7 +123,7 @@ export class WrappedCompletions extends OpenAIOrignal.Chat.Completions {
                 usage,
               })
               passThroughStream.end()
-            } catch (error) {
+            } catch (error: any) {
               // error handling
               sendEventToPosthog({
                 client: this.phClient,
@@ -136,11 +136,13 @@ export class WrappedCompletions extends OpenAIOrignal.Chat.Completions {
                 latency: 0,
                 baseURL: (this as any).baseURL ?? '',
                 params: body,
-                httpStatus: 500,
+                httpStatus: error?.status ? error.status : 500,
                 usage: {
                   inputTokens: 0,
                   outputTokens: 0,
                 },
+                isError: true,
+                error: JSON.stringify(error),
               })
               passThroughStream.emit('error', error)
             }
@@ -173,7 +175,7 @@ export class WrappedCompletions extends OpenAIOrignal.Chat.Completions {
           }
           return result
         },
-        (error) => {
+        (error: any) => {
           sendEventToPosthog({
             client: this.phClient,
             distinctId: posthogDistinctId ?? traceId,
@@ -185,11 +187,13 @@ export class WrappedCompletions extends OpenAIOrignal.Chat.Completions {
             latency: 0,
             baseURL: (this as any).baseURL ?? '',
             params: body,
-            httpStatus: 500,
+            httpStatus: error?.status ? error.status : 500,
             usage: {
               inputTokens: 0,
               outputTokens: 0,
             },
+            isError: true,
+            error: JSON.stringify(error),
           })
           throw error
         }
