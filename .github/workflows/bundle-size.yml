@@ -8,6 +8,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: preactjs/compressed-size-action@v2
+      - uses: preactjs/compressed-size-action@v3
         with:
           pattern: 'posthog-{web,node,react-native,ai}/lib/**/*.{cjs,mjs,js}'
